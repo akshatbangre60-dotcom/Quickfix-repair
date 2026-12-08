@@ -1,0 +1,893 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickFix Doorstep - Mobile Repair Service</title>
+    <!-- Tailwind CSS for modern, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons for crisp UI icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Smooth transitions for tabs and cards */
+        .tab-transition {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3.5 gap-3">
+                <!-- Brand Logo & Name -->
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-blue-600 text-white p-2 rounded-xl shadow-sm">
+                        <i data-lucide="smartphone" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-none">QuickFix Doorstep</h1>
+                        <p class="text-xs text-slate-500 mt-0.5">Ghar Baithe Mobile Repairing Service</p>
+                    </div>
+                </div>
+
+                <!-- Right Actions: WhatsApp Support & View Switcher Tabs -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+                    <!-- Direct Business WhatsApp Support Link -->
+                    <a href="https://wa.me/919552164274?text=Hello%20QuickFix%20Doorstep%2C%20mujhe%20mobile%20repairing%20ke%20baare%20mein%20jankari%20chahiye."
+                       target="_blank" rel="noopener noreferrer"
+                       class="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-semibold transition">
+                        <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+                        <span>WhatsApp: 9552164274</span>
+                    </a>
+
+                    <!-- View Switcher Tabs -->
+                    <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200/60 w-full sm:w-auto">
+                        <button id="tab-customer" onclick="switchView('customer')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-white text-blue-600 shadow-sm tab-transition">
+                            <i data-lucide="wrench" class="w-4 h-4"></i>
+                            <span>Customer Booking</span>
+                        </button>
+                        <button id="tab-admin" onclick="requestAdminAccess()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 tab-transition relative">
+                            <i data-lucide="lock" id="admin-lock-icon" class="w-4 h-4"></i>
+                            <span>Technician Dashboard</span>
+                            <span id="badge-count" class="ml-1 bg-blue-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ========================================== -->
+        <!-- VIEW 1: CUSTOMER BOOKING FORM              -->
+        <!-- ========================================== -->
+        <section id="view-customer" class="max-w-2xl mx-auto">
+            <!-- Hero Info Banner -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-5 sm:p-6 text-white mb-6 shadow-md">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <span class="inline-block bg-white/20 backdrop-blur-sm text-xs font-semibold px-2.5 py-1 rounded-full mb-2">
+                            Home Visit Service • 60 Mins Express
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-bold">Book Your Mobile Repair</h2>
+                        <p class="text-blue-100 text-sm mt-1">
+                            Phone ki problem batayein aur photo upload karein — hamara technician aapke ghar aakar phone repair karega.
+                        </p>
+                    </div>
+                    <div class="hidden sm:flex bg-white/15 p-3 rounded-2xl">
+                        <i data-lucide="home" class="w-8 h-8 text-white"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Form Card -->
+            <div id="booking-form-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8">
+                <form id="repair-form" onsubmit="handleFormSubmit(event)" class="space-y-5">
+                    
+                    <!-- Section 1: Contact & Address -->
+                    <div class="border-b border-slate-100 pb-5">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3.5 flex items-center gap-1.5">
+                            <i data-lucide="user" class="w-4 h-4 text-blue-600"></i>
+                            1. Customer Details (Aapki Jankari)
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Full Name *</label>
+                                <input type="text" id="cust-name" required placeholder="e.g., Rahul Sharma"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Mobile Number *</label>
+                                <input type="tel" id="cust-phone" required placeholder="e.g., 9876543210" pattern="[0-9]{10}" title="Please enter a 10-digit mobile number"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition">
+                                <span class="text-[11px] text-slate-400">10-digit WhatsApp/Calling number</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Home Address / Area *</label>
+                            <textarea id="cust-address" rows="2" required placeholder="House No., Street, Landmark, Area (Jahan technician ko aana hai)..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Device & Problem Details -->
+                    <div class="border-b border-slate-100 pb-5">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3.5 flex items-center gap-1.5">
+                            <i data-lucide="smartphone" class="w-4 h-4 text-blue-600"></i>
+                            2. Phone & Problem Details
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Phone Brand & Model *</label>
+                                <input type="text" id="phone-model" required placeholder="e.g., Samsung A54, iPhone 13, Redmi Note 12"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Problem Category *</label>
+                                <select id="problem-category" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition">
+                                    <option value="Screen Damage">Screen Damage (Tooti hui screen / Touch issue)</option>
+                                    <option value="Battery Issue">Battery Issue (Jaldi discharge / Swollen)</option>
+                                    <option value="Charging Port">Charging Port (Charging nahi ho raha)</option>
+                                    <option value="Speaker/Mic">Speaker / Mic (Awaaz nahi aa/jaa rahi)</option>
+                                    <option value="Software/Other">Software / Other Problem</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Describe the Problem *</label>
+                            <textarea id="problem-desc" rows="3" required placeholder="Kya dikkat aa rahi hai? Detail mein likhein (e.g., Phone haath se gir gaya, display black hai par calls aa rahi hain)..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Photo Upload -->
+                    <div>
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+                            <i data-lucide="camera" class="w-4 h-4 text-blue-600"></i>
+                            3. Upload Damage Photos (Phone ki Photo Dalein)
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-3">
+                            Clear photo upload karne se technician sahi spare parts saath lekar aayega. (Multiple photos supported)
+                        </p>
+
+                        <!-- Upload Dropzone Box -->
+                        <label for="photo-upload" class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 rounded-2xl cursor-pointer bg-slate-50 hover:bg-blue-50/50 hover:border-blue-400 transition group">
+                            <div class="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
+                                <div class="p-2.5 bg-white rounded-full shadow-sm border border-slate-200 group-hover:scale-105 transition mb-2">
+                                    <i data-lucide="image-plus" class="w-5 h-5 text-blue-600"></i>
+                                </div>
+                                <p class="text-sm font-semibold text-slate-700">Click to upload phone photos</p>
+                                <p class="text-xs text-slate-400 mt-0.5">JPG, PNG or WEBP (Select 1 or more photos)</p>
+                            </div>
+                            <input id="photo-upload" type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoPreview(event)">
+                        </label>
+
+                        <!-- Thumbnail Preview Grid -->
+                        <div id="preview-container" class="grid grid-cols-3 sm:grid-cols-4 gap-3 mt-3 hidden">
+                            <!-- Thumbnails will be injected here via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-2">
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-xl shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition text-base">
+                            <span>Confirm Doorstep Repair Request</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Booking Confirmation Card (Hidden initially, shown after submit) -->
+            <div id="confirmation-card" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-md p-6 sm:p-8 text-center">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+                </div>
+                <span class="inline-block bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200 mb-2">
+                    Booking Request Received!
+                </span>
+                <h2 class="text-2xl font-bold text-slate-900">Thank You, <span id="conf-name">Customer</span>!</h2>
+                <p class="text-slate-600 text-sm mt-1 max-w-md mx-auto">
+                    Aapki doorstep repair request register ho gayi hai. Hamara technician photos check karke jald hi aapko call karega.
+                </p>
+
+                <div class="bg-slate-50 rounded-xl p-4 my-6 border border-slate-200 max-w-sm mx-auto">
+                    <p class="text-xs text-slate-500 uppercase font-semibold tracking-wider">Your Booking ID</p>
+                    <p id="conf-id" class="text-2xl font-extrabold text-blue-600 tracking-wide mt-0.5">REP-104</p>
+                    <p id="conf-device" class="text-xs text-slate-600 mt-2 font-medium"></p>
+                </div>
+
+                <!-- Primary Action: Send Details directly to Business WhatsApp -->
+                <div class="max-w-sm mx-auto mb-5">
+                    <a id="conf-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer"
+                       class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3.5 px-5 rounded-xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition text-sm sm:text-base">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                        <span>Send Booking on WhatsApp (9552164274)</span>
+                    </a>
+                    <p class="text-[11px] text-slate-400 mt-1.5">
+                        Fast confirmation ke liye WhatsApp par booking details aur phone ki photo bhejein.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="resetBookingForm()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+                        Book Another Repair
+                    </button>
+                    <button onclick="requestAdminAccess()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 transition flex items-center justify-center gap-1.5">
+                        <span>Technician Login</span>
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: TECHNICIAN ADMIN DASHBOARD         -->
+        <!-- ========================================== -->
+        <section id="view-admin" class="hidden space-y-6">
+            
+            <!-- Top Dashboard Header & Filter -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Technician Control Panel</h2>
+                    <p class="text-sm text-slate-500">Manage customer repair requests, check damage photos, and update visit status.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="status-filter" class="text-xs font-semibold text-slate-500">Filter:</label>
+                    <select id="status-filter" onchange="renderDashboard()" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="ALL">All Bookings</option>
+                        <option value="New Request">New Requests</option>
+                        <option value="Slot Confirmed">Slot Confirmed</option>
+                        <option value="On the Way">On the Way</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                    <button onclick="lockAdminDashboard()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Lock</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: TECHNICIAN ADMIN DASHBOARD         -->
+        <!-- ========================================== -->
+        <section id="view-admin" class="hidden space-y-6">
+            
+            <!-- Top Dashboard Header & Filter -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Technician Control Panel</h2>
+                    <p class="text-sm text-slate-500">Manage customer repair requests, check damage photos, and update visit status.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="status-filter" class="text-xs font-semibold text-slate-500">Filter:</label>
+                    <select id="status-filter" onchange="renderDashboard()" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="ALL">All Bookings</option>
+                        <option value="New Request">New Requests</option>
+                        <option value="Slot Confirmed">Slot Confirmed</option>
+                        <option value="On the Way">On the Way</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Summary Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Total Requests -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Requests</p>
+                        <p id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Kul bookings</p>
+                    </div>
+                    <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                        <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <!-- Pending Visits -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pending Visits</p>
+                        <p id="stat-pending" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Active / Home visit baaki</p>
+                    </div>
+                    <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                        <i data-lucide="clock" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <!-- Completed Jobs & Revenue -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Completed Jobs</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <p id="stat-completed" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0</p>
+                            <span id="stat-revenue" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">₹0</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">Repair done & billed</p>
+                    </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i data-lucide="check-circle" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookings Queue List -->
+            <div id="bookings-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- Booking Cards will be rendered here via JS -->
+            </div>
+
+            <!-- Empty State when filter has no matches -->
+            <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="inbox" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-800">No bookings found</h3>
+                <p class="text-sm text-slate-500 mt-1">Abhi is category mein koi booking nahi hai. Customer booking aate hi yahan dikhegi.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TECHNICIAN PIN LOGIN MODAL                 -->
+    <!-- ========================================== -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closePinModal()">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-blue-50 text-blue-600 rounded-xl">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Technician Access</h3>
+                        <p class="text-xs text-slate-500">Sirf owner/technician ke liye</p>
+                    </div>
+                </div>
+                <button onclick="closePinModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="verifyAdminPin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Enter 4-Digit Security PIN</label>
+                    <input type="password" id="admin-pin-input" maxlength="4" inputmode="numeric" required placeholder="••••"
+                        class="w-full px-4 py-3 text-center text-xl tracking-[0.5em] font-bold rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <p id="pin-error" class="hidden text-xs text-rose-600 font-semibold mt-1.5">Galat PIN! Kripya sahi 4-digit PIN dalein.</p>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-sm transition text-sm">
+                    Unlock Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PHOTO LIGHTBOX MODAL                       -->
+    <!-- ========================================== -->
+    <div id="photo-modal" class="fixed inset-0 z-50 hidden bg-slate-900/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="closePhotoModal(event)">
+        <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+                <div>
+                    <h3 id="modal-title" class="font-bold text-slate-900 text-base">Uploaded Damage Photos</h3>
+                    <p id="modal-subtitle" class="text-xs text-slate-500">Inspect device condition before visit</p>
+                </div>
+                <button onclick="closePhotoModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="modal-images-container" class="p-5 max-h-[75vh] overflow-y-auto space-y-4 bg-slate-50">
+                <!-- Full images injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- CUSTOM TOAST NOTIFICATION                  -->
+    <!-- ========================================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+            <i data-lucide="info" class="w-4 h-4 text-blue-400"></i>
+            <span id="toast-msg">Status updated</span>
+        </div>
+    </div>
+
+    <!-- Floating Quick WhatsApp Support Button (Mobile-friendly) -->
+    <a href="https://wa.me/919552164274?text=Hello%20QuickFix%20Doorstep%2C%20mujhe%20doorstep%20mobile%20repair%20booking%20karni%20hai."
+       target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp: +91 9552164274"
+       class="fixed bottom-5 left-5 z-40 bg-emerald-600 hover:bg-emerald-700 text-white p-3.5 rounded-full shadow-lg shadow-emerald-600/30 flex items-center gap-2 transition transform hover:scale-105">
+        <i data-lucide="message-circle" class="w-6 h-6"></i>
+        <span class="hidden sm:inline text-xs font-bold pr-1">Chat on WhatsApp</span>
+    </a>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // 1. PRODUCTION STORAGE & SECURITY CONFIG
+        // ==========================================
+        const BUSINESS_WHATSAPP = '919552164274';
+        const TECHNICIAN_PIN = '1234'; // Aap apna secret 4-digit PIN yahan badal sakte hain
+        const STORAGE_KEY = 'quickfix_doorstep_bookings_v1';
+
+        let isAdminUnlocked = false;
+        let uploadedTempPhotos = []; // Stores DataURLs for current form submission
+
+        // Load saved bookings from browser localStorage (starts clean with 0 fake bookings)
+        let bookings = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        let nextTicketNumber = bookings.length > 0
+            ? Math.max(...bookings.map(b => parseInt(b.id.replace('REP-', ''), 10) || 100)) + 1
+            : 101;
+
+        function saveBookingsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+            } catch (err) {
+                console.warn('Storage quota exceeded for large images:', err);
+            }
+        }
+
+        // ==========================================
+        // 2. VIEW SWITCHING & PIN AUTH LOGIC
+        // ==========================================
+        function requestAdminAccess() {
+            if (isAdminUnlocked) {
+                switchView('admin');
+                return;
+            }
+            document.getElementById('pin-error').classList.add('hidden');
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('pin-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+            lucide.createIcons();
+        }
+
+        function closePinModal() {
+            document.getElementById('pin-modal').classList.add('hidden');
+        }
+
+        function verifyAdminPin(event) {
+            event.preventDefault();
+            const enteredPin = document.getElementById('admin-pin-input').value.trim();
+            if (enteredPin === TECHNICIAN_PIN) {
+                isAdminUnlocked = true;
+                closePinModal();
+                const lockIcon = document.getElementById('admin-lock-icon');
+                if (lockIcon) lockIcon.setAttribute('data-lucide', 'unlock');
+                switchView('admin');
+                showToast('Technician Dashboard unlocked!');
+            } else {
+                document.getElementById('pin-error').classList.remove('hidden');
+                document.getElementById('admin-pin-input').value = '';
+                document.getElementById('admin-pin-input').focus();
+            }
+        }
+
+        function lockAdminDashboard() {
+            isAdminUnlocked = false;
+            const lockIcon = document.getElementById('admin-lock-icon');
+            if (lockIcon) lockIcon.setAttribute('data-lucide', 'lock');
+            switchView('customer');
+            showToast('Dashboard locked');
+        }
+
+        function switchView(viewName) {
+            const customerSection = document.getElementById('view-customer');
+            const adminSection = document.getElementById('view-admin');
+            const tabCustomer = document.getElementById('tab-customer');
+            const tabAdmin = document.getElementById('tab-admin');
+
+            if (viewName === 'customer') {
+                customerSection.classList.remove('hidden');
+                adminSection.classList.add('hidden');
+                
+                tabCustomer.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-white text-blue-600 shadow-sm tab-transition';
+                tabAdmin.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 tab-transition relative';
+            } else {
+                if (!isAdminUnlocked) {
+                    requestAdminAccess();
+                    return;
+                }
+                customerSection.classList.add('hidden');
+                adminSection.classList.remove('hidden');
+                
+                tabAdmin.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-white text-blue-600 shadow-sm tab-transition relative';
+                tabCustomer.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 tab-transition';
+                
+                renderDashboard();
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 3. PHOTO UPLOAD & THUMBNAIL PREVIEW
+        // ==========================================
+        function handlePhotoPreview(event) {
+            const files = Array.from(event.target.files);
+            if (!files.length) return;
+
+            const previewContainer = document.getElementById('preview-container');
+            previewContainer.classList.remove('hidden');
+
+            files.forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imgDataUrl = e.target.result;
+                    uploadedTempPhotos.push(imgDataUrl);
+                    renderThumbnails();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderThumbnails() {
+            const previewContainer = document.getElementById('preview-container');
+            previewContainer.innerHTML = '';
+
+            if (uploadedTempPhotos.length === 0) {
+                previewContainer.classList.add('hidden');
+                return;
+            }
+
+            previewContainer.classList.remove('hidden');
+            uploadedTempPhotos.forEach((src, index) => {
+                const thumbDiv = document.createElement('div');
+                thumbDiv.className = 'relative group rounded-xl overflow-hidden border border-slate-200 aspect-square bg-slate-100';
+                thumbDiv.innerHTML = `
+                    <img src="${src}" alt="Device preview" class="w-full h-full object-cover">
+                    <button type="button" onclick="removeTempPhoto(${index})" title="Remove photo"
+                        class="absolute top-1.5 right-1.5 bg-red-600 text-white rounded-full p-1 shadow-md hover:bg-red-700 transition">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                `;
+                previewContainer.appendChild(thumbDiv);
+            });
+            lucide.createIcons();
+        }
+
+        function removeTempPhoto(index) {
+            uploadedTempPhotos.splice(index, 1);
+            renderThumbnails();
+        }
+
+        // ==========================================
+        // 4. CUSTOMER BOOKING SUBMISSION
+        // ==========================================
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+            const model = document.getElementById('phone-model').value.trim();
+            const category = document.getElementById('problem-category').value;
+            const desc = document.getElementById('problem-desc').value.trim();
+
+            const bookingId = `REP-${nextTicketNumber++}`;
+            
+            // Fallback placeholder if customer submitted without uploading a photo
+            const finalPhotos = uploadedTempPhotos.length > 0 
+                ? [...uploadedTempPhotos] 
+                : [`https://placehold.co/600x400/e2e8f0/475569?text=No+Photo+Uploaded+(${encodeURIComponent(category)})`];
+
+            const newBooking = {
+                id: bookingId,
+                customerName: name,
+                phone: phone,
+                address: address,
+                deviceModel: model,
+                category: category,
+                description: desc,
+                photos: finalPhotos,
+                status: 'New Request',
+                cost: '',
+                createdAt: 'Just now'
+            };
+            // Add to top of bookings list & persist locally
+            bookings.unshift(newBooking);
+            saveBookingsToStorage();
+            updateBadgeCount();
+
+            // Show Confirmation Card
+            document.getElementById('conf-name').textContent = name;
+            document.getElementById('conf-id').textContent = bookingId;
+            document.getElementById('conf-device').textContent = `${model} • ${category}`;
+
+            // Build pre-filled WhatsApp message link for Business Number (+91 9552164274)
+            const waText = [
+                `*New Doorstep Mobile Repair Booking*`,
+                `*Booking ID:* ${bookingId}`,
+                `*Name:* ${name}`,
+                `*Phone:* ${phone}`,
+                `*Address:* ${address}`,
+                `*Device:* ${model}`,
+                `*Problem:* ${category} - ${desc}`,
+                ``,
+                `_(Main apne phone ki damage photo yahan attach kar raha hoon)_`
+            ].join('\n');
+
+            const whatsappUrl = `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(waText)}`;
+            document.getElementById('conf-whatsapp-btn').href = whatsappUrl;
+
+            document.getElementById('booking-form-card').classList.add('hidden');
+            document.getElementById('confirmation-card').classList.remove('hidden');
+            
+            showToast(`Booking ${bookingId} created! Click WhatsApp button to send.`);
+            lucide.createIcons();
+        }
+
+        function resetBookingForm() {
+            document.getElementById('repair-form').reset();
+            uploadedTempPhotos = [];
+            renderThumbnails();
+            document.getElementById('confirmation-card').classList.add('hidden');
+            document.getElementById('booking-form-card').classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 5. TECHNICIAN DASHBOARD RENDERING & ACTIONS
+        // ==========================================
+        function getStatusBadgeStyle(status) {
+            switch(status) {
+                case 'New Request':
+                    return 'bg-blue-50 text-blue-700 border-blue-200';
+                case 'Slot Confirmed':
+                    return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                case 'On the Way':
+                    return 'bg-amber-50 text-amber-700 border-amber-200';
+                case 'Completed':
+                    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                case 'Cancelled':
+                    return 'bg-rose-50 text-rose-700 border-rose-200';
+                default:
+                    return 'bg-slate-100 text-slate-700 border-slate-200';
+            }
+        }
+
+        function renderDashboard() {
+            const filterVal = document.getElementById('status-filter').value;
+            const listContainer = document.getElementById('bookings-list');
+            const emptyState = document.getElementById('empty-state');
+
+            // Update Summary Stats
+            const total = bookings.length;
+            const completedList = bookings.filter(b => b.status === 'Completed');
+            const pendingList = bookings.filter(b => ['New Request', 'Slot Confirmed', 'On the Way'].includes(b.status));
+            const totalRevenue = completedList.reduce((sum, b) => sum + (parseFloat(b.cost) || 0), 0);
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-pending').textContent = pendingList.length;
+            document.getElementById('stat-completed').textContent = completedList.length;
+            document.getElementById('stat-revenue').textContent = `₹${totalRevenue.toLocaleString('en-IN')}`;
+            updateBadgeCount();
+
+            // Filter bookings
+            const filteredBookings = filterVal === 'ALL' 
+                ? bookings 
+                : bookings.filter(b => b.status === filterVal);
+
+            listContainer.innerHTML = '';
+
+            if (filteredBookings.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            filteredBookings.forEach(job => {
+                const badgeClass = getStatusBadgeStyle(job.status);
+                const photoCount = job.photos.length;
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4';
+
+                card.innerHTML = `
+                    <div>
+                        <!-- Top Row: Ticket ID, Time & Status Badge -->
+                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="font-extrabold text-sm text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">${job.id}</span>
+                                <span class="text-xs text-slate-400">${job.createdAt}</span>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${badgeClass}">
+                                ${job.status}
+                            </span>
+                        </div>
+
+                        <!-- Device & Problem Summary -->
+                        <div class="mt-3.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base">${job.deviceModel}</h3>
+                                    <span class="inline-block text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded mt-1">
+                                        ${job.category}
+                                    </span>
+                                </div>
+                                <!-- View Photos Button with Thumbnail -->
+                                <button onclick="openPhotoModal('${job.id}')" class="group flex items-center gap-2 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 p-1.5 pr-3 rounded-xl transition shrink-0">
+                                    <img src="${job.photos[0]}" alt="Thumbnail" class="w-10 h-10 rounded-lg object-cover bg-slate-200">
+                                    <div class="text-left">
+                                        <p class="text-xs font-bold text-slate-700 group-hover:text-blue-600">View Photos</p>
+                                        <p class="text-[11px] text-slate-400">${photoCount} ${photoCount > 1 ? 'images' : 'image'}</p>
+                                    </div>
+                                </button>
+                            </div>
+
+                            <p class="text-sm text-slate-600 mt-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                "${job.description}"
+                            </p>
+                        </div>
+
+                        <!-- Customer & Doorstep Address Info -->
+                        <div class="mt-3.5 space-y-1.5 text-xs text-slate-600">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                                <span class="font-semibold text-slate-800">${job.customerName}</span>
+                                <span>•</span>
+                                <a href="tel:${job.phone}" class="text-blue-600 font-semibold hover:underline flex items-center gap-1">
+                                    <i data-lucide="phone" class="w-3 h-3"></i> ${job.phone}
+                                </a>
+                                <button type="button" onclick="messageCustomerOnWhatsApp('${job.id}')"
+                                    class="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold transition">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                    <span>WhatsApp Customer</span>
+                                </button>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5"></i>
+                                <span>${job.address}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technician Action Controls: Status & Repair Charge -->
+                    <div class="pt-3.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Update Visit Status</label>
+                            <select onchange="updateJobStatus('${job.id}', this.value)" 
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="New Request" ${job.status === 'New Request' ? 'selected' : ''}>New Request</option>
+                                <option value="Slot Confirmed" ${job.status === 'Slot Confirmed' ? 'selected' : ''}>Slot Confirmed</option>
+                                <option value="On the Way" ${job.status === 'On the Way' ? 'selected' : ''}>On the Way (Ghar ja rahe hain)</option>
+                                <option value="Completed" ${job.status === 'Completed' ? 'selected' : ''}>Completed (Repair Done)</option>
+                                <option value="Cancelled" ${job.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Repair Charge (INR ₹)</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">₹</span>
+                                <input type="number" min="0" placeholder="Enter amount" value="${job.cost}"
+                                    onchange="updateJobCost('${job.id}', this.value)"
+                                    class="w-full pl-7 pr-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                listContainer.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function updateJobStatus(id, newStatus) {
+            const job = bookings.find(b => b.id === id);
+            if (job) {
+                job.status = newStatus;
+                saveBookingsToStorage();
+                renderDashboard();
+                showToast(`${id} status updated to "${newStatus}"`);
+            }
+        }
+
+        function updateJobCost(id, newCost) {
+            const job = bookings.find(b => b.id === id);
+            if (job) {
+                job.cost = newCost;
+                saveBookingsToStorage();
+                renderDashboard();
+                showToast(`${id} bill updated to ₹${newCost || 0}`);
+            }
+        }
+
+        function messageCustomerOnWhatsApp(bookingId) {
+            const job = bookings.find(b => b.id === bookingId);
+            if (!job) return;
+
+            // Normalize 10-digit Indian phone number with +91 country code
+            const cleanDigits = job.phone.replace(/\D/g, '');
+            const customerWaNumber = cleanDigits.length === 10 ? `91${cleanDigits}` : cleanDigits;
+
+            const costLine = job.cost ? `*Estimated / Final Charge:* ₹${job.cost}\n` : '';
+            const statusMessage = [
+                `Hello *${job.customerName}*,`,
+                `QuickFix Doorstep Mobile Repair (+91 9552164274) se aapki booking ka update:`,
+                ``,
+                `*Booking ID:* ${job.id}`,
+                `*Device:* ${job.deviceModel} (${job.category})`,
+                `*Current Status:* ${job.status}`,
+                costLine + `Hamara technician jald hi aapke address par visit karega. Dhanyavaad!`
+            ].join('\n');
+
+            const url = `https://wa.me/${customerWaNumber}?text=${encodeURIComponent(statusMessage)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function updateBadgeCount() {
+            const activeCount = bookings.filter(b => ['New Request', 'Slot Confirmed', 'On the Way'].includes(b.status)).length;
+            document.getElementById('badge-count').textContent = activeCount;
+        }
+
+        // ==========================================
+        // 6. PHOTO MODAL & TOAST HELPERS
+        // ==========================================
+        function openPhotoModal(bookingId) {
+            const job = bookings.find(b => b.id === bookingId);
+            if (!job) return;
+
+            document.getElementById('modal-title').textContent = `${job.id} • ${job.deviceModel}`;
+            document.getElementById('modal-subtitle').textContent = `${job.category} — Customer: ${job.customerName}`;
+
+            const container = document.getElementById('modal-images-container');
+            container.innerHTML = '';
+
+            job.photos.forEach((photoUrl, idx) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bg-white p-2 rounded-xl border border-slate-200 shadow-sm';
+                wrapper.innerHTML = `
+                    <img src="${photoUrl}" alt="Damage Photo ${idx + 1}" class="w-full h-auto rounded-lg object-contain max-h-[60vh] mx-auto">
+                    <p class="text-xs text-slate-500 text-center mt-2 font-medium">Photo ${idx + 1} of ${job.photos.length}</p>
+                `;
+                container.appendChild(wrapper);
+            });
+
+            document.getElementById('photo-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePhotoModal(event) {
+            document.getElementById('photo-modal').classList.add('hidden');
+        }
+
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
+
+        // Initialize icons and stats on page load
+        window.onload = function() {
+            lucide.createIcons();
+            updateBadgeCount();
+        };
+    </script>
+</body>
+</html>
+```
