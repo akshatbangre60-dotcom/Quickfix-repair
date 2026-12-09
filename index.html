@@ -1,14 +1,13 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuickFix Doorstep - Mobile Repair Service</title>
+    <title>QuickFix Mobile Repair - Fast & Reliable Service</title>
     <!-- Tailwind CSS for modern, responsive styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons for crisp UI icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -16,7 +15,6 @@
             font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
         }
-        /* Smooth transitions for tabs and cards */
         .tab-transition {
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
@@ -34,15 +32,15 @@
                         <i data-lucide="smartphone" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-none">QuickFix Doorstep</h1>
-                        <p class="text-xs text-slate-500 mt-0.5">Ghar Baithe Mobile Repairing Service</p>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-none">QuickFix Mobile Repair</h1>
+                        <p class="text-xs text-slate-500 mt-0.5">Fast & Reliable Mobile Repairing Service</p>
                     </div>
                 </div>
 
                 <!-- Right Actions: WhatsApp Support & View Switcher Tabs -->
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
                     <!-- Direct Business WhatsApp Support Link -->
-                    <a href="https://wa.me/919552164274?text=Hello%20QuickFix%20Doorstep%2C%20mujhe%20mobile%20repairing%20ke%20baare%20mein%20jankari%20chahiye."
+                    <a href="https://wa.me/919552164274?text=Hello%20QuickFix%20Mobile%20Repair%2C%20mujhe%20mobile%20repairing%20ke%20baare%20mein%20jankari%20chahiye."
                        target="_blank" rel="noopener noreferrer"
                        class="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-semibold transition">
                         <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
@@ -56,7 +54,7 @@
                             <span>Customer Booking</span>
                         </button>
                         <button id="tab-admin" onclick="requestAdminAccess()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 tab-transition relative">
-                            <i data-lucide="lock" id="admin-lock-icon" class="w-4 h-4"></i>
+                            <i id="admin-lock-icon" data-lucide="lock" class="w-4 h-4 text-slate-500"></i>
                             <span>Technician Dashboard</span>
                             <span id="badge-count" class="ml-1 bg-blue-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full">0</span>
                         </button>
@@ -82,11 +80,11 @@
                         </span>
                         <h2 class="text-xl sm:text-2xl font-bold">Book Your Mobile Repair</h2>
                         <p class="text-blue-100 text-sm mt-1">
-                            Phone ki problem batayein aur photo upload karein — hamara technician aapke ghar aakar phone repair karega.
+                            Phone ki problem batayein, photo upload karein aur map par location verify karein — hamara technician jald hi contact karega.
                         </p>
                     </div>
                     <div class="hidden sm:flex bg-white/15 p-3 rounded-2xl">
-                        <i data-lucide="home" class="w-8 h-8 text-white"></i>
+                        <i data-lucide="smartphone" class="w-8 h-8 text-white"></i>
                     </div>
                 </div>
             </div>
@@ -95,11 +93,11 @@
             <div id="booking-form-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8">
                 <form id="repair-form" onsubmit="handleFormSubmit(event)" class="space-y-5">
                     
-                    <!-- Section 1: Contact & Address -->
+                    <!-- Section 1: Contact, Address & Google Map Verification -->
                     <div class="border-b border-slate-100 pb-5">
                         <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3.5 flex items-center gap-1.5">
                             <i data-lucide="user" class="w-4 h-4 text-blue-600"></i>
-                            1. Customer Details (Aapki Jankari)
+                            1. Customer Details & Location Verification
                         </h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
@@ -117,8 +115,47 @@
 
                         <div class="mt-4">
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Home Address / Area *</label>
-                            <textarea id="cust-address" rows="2" required placeholder="House No., Street, Landmark, Area (Jahan technician ko aana hai)..."
+                            <textarea id="cust-address" rows="2" required placeholder="House No., Street, Landmark, City (Jahan technician ko aana hai)..."
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition"></textarea>
+                            
+                            <!-- Google Map Location Action Buttons -->
+                            <div class="flex flex-wrap items-center gap-2 mt-2.5">
+                                <button type="button" onclick="detectGPSLocation()" id="gps-btn"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition">
+                                    <i data-lucide="locate-fixed" class="w-4 h-4 text-blue-600"></i>
+                                    <span>Use Current GPS Location</span>
+                                </button>
+                                <button type="button" onclick="previewAddressOnMap()"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition">
+                                    <i data-lucide="map-pin" class="w-4 h-4 text-rose-500"></i>
+                                    <span>Check Address on Map</span>
+                                </button>
+                            </div>
+                            <p id="gps-status-text" class="text-[11px] text-slate-500 mt-1.5 hidden"></p>
+
+                            <!-- Embedded Google Map Preview & Confirmation Box -->
+                            <div id="map-verify-box" class="hidden mt-3 rounded-2xl border border-blue-200 bg-blue-50/40 p-3 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                        <i data-lucide="map" class="w-4 h-4 text-blue-600"></i>
+                                        Google Map Preview
+                                    </span>
+                                    <a id="external-map-link" href="#" target="_blank" rel="noopener noreferrer"
+                                       class="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1">
+                                        <span>Open in Google Maps</span>
+                                        <i data-lucide="external-link" class="w-3 h-3"></i>
+                                    </a>
+                                </div>
+                                <div class="w-full h-48 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                                    <iframe id="google-map-iframe" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
+                                </div>
+                                <label class="flex items-start gap-2 cursor-pointer pt-1">
+                                    <input type="checkbox" id="location-confirmed-check" class="mt-0.5 w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
+                                    <span class="text-xs font-semibold text-slate-700">
+                                        Haan, map par dikh rahi location bilkul sahi hai (Confirm Location)
+                                    </span>
+                                </label>
+                            </div>
                         </div>
                     </div>
 
@@ -185,7 +222,7 @@
                     <!-- Submit Button -->
                     <div class="pt-2">
                         <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-xl shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition text-base">
-                            <span>Confirm Doorstep Repair Request</span>
+                            <span>Confirm Mobile Repair Request</span>
                             <i data-lucide="arrow-right" class="w-5 h-5"></i>
                         </button>
                     </div>
@@ -202,34 +239,37 @@
                 </span>
                 <h2 class="text-2xl font-bold text-slate-900">Thank You, <span id="conf-name">Customer</span>!</h2>
                 <p class="text-slate-600 text-sm mt-1 max-w-md mx-auto">
-                    Aapki doorstep repair request register ho gayi hai. Hamara technician photos check karke jald hi aapko call karega.
+                    Aapki mobile repair request aur Google Map location register ho gayi hai. Hamara technician jald hi aapko call karega.
                 </p>
 
                 <div class="bg-slate-50 rounded-xl p-4 my-6 border border-slate-200 max-w-sm mx-auto">
                     <p class="text-xs text-slate-500 uppercase font-semibold tracking-wider">Your Booking ID</p>
-                    <p id="conf-id" class="text-2xl font-extrabold text-blue-600 tracking-wide mt-0.5">REP-104</p>
+                    <p id="conf-id" class="text-2xl font-extrabold text-blue-600 tracking-wide mt-0.5">REP-101</p>
                     <p id="conf-device" class="text-xs text-slate-600 mt-2 font-medium"></p>
                 </div>
 
-                <!-- Primary Action: Send Details directly to Business WhatsApp -->
-                <div class="max-w-sm mx-auto mb-5">
+                <!-- Primary Actions: Send Details & Direct Photo Share on WhatsApp -->
+                <div class="max-w-sm mx-auto mb-5 space-y-2.5">
                     <a id="conf-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer"
                        class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3.5 px-5 rounded-xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition text-sm sm:text-base">
                         <i data-lucide="message-circle" class="w-5 h-5"></i>
-                        <span>Send Booking on WhatsApp (9552164274)</span>
+                        <span>Send Booking & Map on WhatsApp</span>
                     </a>
-                    <p class="text-[11px] text-slate-400 mt-1.5">
-                        Fast confirmation ke liye WhatsApp par booking details aur phone ki photo bhejein.
+
+                    <button id="share-photo-wa-btn" type="button" onclick="shareUploadedPhotosDirectly()"
+                        class="hidden w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold py-3 px-5 rounded-xl shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition text-sm">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Share Uploaded Photo on WhatsApp</span>
+                    </button>
+
+                    <p class="text-[11px] text-slate-400">
+                        Fast confirmation ke liye pehle booking message aur phir uploaded photo WhatsApp par bhejein.
                     </p>
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-3 justify-center">
                     <button onclick="resetBookingForm()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
                         Book Another Repair
-                    </button>
-                    <button onclick="requestAdminAccess()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 transition flex items-center justify-center gap-1.5">
-                        <span>Technician Login</span>
-                        <i data-lucide="lock" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
@@ -244,7 +284,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Technician Control Panel</h2>
-                    <p class="text-sm text-slate-500">Manage customer repair requests, check damage photos, and update visit status.</p>
+                    <p class="text-sm text-slate-500">Manage customer repair requests, check damage photos, and open Google Map navigation.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <label for="status-filter" class="text-xs font-semibold text-slate-500">Filter:</label>
@@ -256,35 +296,10 @@
                         <option value="Completed">Completed</option>
                         <option value="Cancelled">Cancelled</option>
                     </select>
-                    <button onclick="lockAdminDashboard()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
-                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <button onclick="lockAdminDashboard()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition" title="Lock Dashboard">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
                         <span>Lock</span>
                     </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- VIEW 2: TECHNICIAN ADMIN DASHBOARD         -->
-        <!-- ========================================== -->
-        <section id="view-admin" class="hidden space-y-6">
-            
-            <!-- Top Dashboard Header & Filter -->
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Technician Control Panel</h2>
-                    <p class="text-sm text-slate-500">Manage customer repair requests, check damage photos, and update visit status.</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <label for="status-filter" class="text-xs font-semibold text-slate-500">Filter:</label>
-                    <select id="status-filter" onchange="renderDashboard()" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="ALL">All Bookings</option>
-                        <option value="New Request">New Requests</option>
-                        <option value="Slot Confirmed">Slot Confirmed</option>
-                        <option value="On the Way">On the Way</option>
-                        <option value="Completed">Completed</option>
-                        <option value="Cancelled">Cancelled</option>
-                    </select>
                 </div>
             </div>
 
@@ -307,7 +322,7 @@
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pending Visits</p>
                         <p id="stat-pending" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</p>
-                        <p class="text-xs text-slate-500 mt-0.5">Active / Home visit baaki</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Active / Visit baaki</p>
                     </div>
                     <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
                         <i data-lucide="clock" class="w-6 h-6"></i>
@@ -335,13 +350,13 @@
                 <!-- Booking Cards will be rendered here via JS -->
             </div>
 
-            <!-- Empty State when filter has no matches -->
+            <!-- Empty State when no bookings exist -->
             <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
                 <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
                     <i data-lucide="inbox" class="w-6 h-6"></i>
                 </div>
-                <h3 class="text-base font-bold text-slate-800">No bookings found</h3>
-                <p class="text-sm text-slate-500 mt-1">Abhi is category mein koi booking nahi hai. Customer booking aate hi yahan dikhegi.</p>
+                <h3 class="text-base font-bold text-slate-800">No bookings yet</h3>
+                <p class="text-sm text-slate-500 mt-1">Abhi is category mein koi booking nahi hai. Customer form se nayi booking karein.</p>
             </div>
         </section>
 
@@ -352,30 +367,24 @@
     <!-- ========================================== -->
     <div id="pin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closePinModal()">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="p-2 bg-blue-50 text-blue-600 rounded-xl">
-                        <i data-lucide="shield-check" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-slate-900 text-base">Technician Access</h3>
-                        <p class="text-xs text-slate-500">Sirf owner/technician ke liye</p>
-                    </div>
-                </div>
-                <button onclick="closePinModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+            <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="shield-check" class="w-6 h-6"></i>
             </div>
-            <form onsubmit="verifyAdminPin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Enter 4-Digit Security PIN</label>
-                    <input type="password" id="admin-pin-input" maxlength="4" inputmode="numeric" required placeholder="••••"
-                        class="w-full px-4 py-3 text-center text-xl tracking-[0.5em] font-bold rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-                    <p id="pin-error" class="hidden text-xs text-rose-600 font-semibold mt-1.5">Galat PIN! Kripya sahi 4-digit PIN dalein.</p>
+            <h3 class="text-lg font-bold text-slate-900 text-center">Technician Access</h3>
+            <p class="text-xs text-slate-500 text-center mt-1">Dashboard kholne ke liye 4-digit PIN darj karein</p>
+            
+            <form onsubmit="verifyAdminPin(event)" class="mt-4 space-y-3">
+                <input type="password" id="admin-pin-input" maxlength="6" inputmode="numeric" required placeholder="••••"
+                    class="w-full text-center tracking-[0.5em] text-xl font-extrabold px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                <p id="pin-error-msg" class="text-xs text-rose-600 font-semibold text-center hidden">Galat PIN! Kripya dobara try karein.</p>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-semibold hover:bg-slate-50">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm">
+                        Unlock
+                    </button>
                 </div>
-                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-sm transition text-sm">
-                    Unlock Dashboard
-                </button>
             </form>
         </div>
     </div>
@@ -411,7 +420,7 @@
     </div>
 
     <!-- Floating Quick WhatsApp Support Button (Mobile-friendly) -->
-    <a href="https://wa.me/919552164274?text=Hello%20QuickFix%20Doorstep%2C%20mujhe%20doorstep%20mobile%20repair%20booking%20karni%20hai."
+    <a href="https://wa.me/919552164274?text=Hello%20QuickFix%20Mobile%20Repair%2C%20mujhe%20mobile%20repair%20booking%20karni%20hai."
        target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp: +91 9552164274"
        class="fixed bottom-5 left-5 z-40 bg-emerald-600 hover:bg-emerald-700 text-white p-3.5 rounded-full shadow-lg shadow-emerald-600/30 flex items-center gap-2 transition transform hover:scale-105">
         <i data-lucide="message-circle" class="w-6 h-6"></i>
@@ -421,42 +430,56 @@
     <!-- Application Logic -->
     <script>
         // ==========================================
-        // 1. PRODUCTION STORAGE & SECURITY CONFIG
+        // 1. BUSINESS CONFIG & PERSISTENT STORAGE
         // ==========================================
         const BUSINESS_WHATSAPP = '919552164274';
-        const TECHNICIAN_PIN = '1234'; // Aap apna secret 4-digit PIN yahan badal sakte hain
-        const STORAGE_KEY = 'quickfix_doorstep_bookings_v1';
+        const TECHNICIAN_PIN = '1234'; // Change this 4-digit secret PIN anytime
+        const STORAGE_KEY = 'quickfix_mobile_repair_bookings_v1';
 
         let isAdminUnlocked = false;
-        let uploadedTempPhotos = []; // Stores DataURLs for current form submission
+        let uploadedTempPhotos = []; // Stores DataURLs for preview
+        let uploadedRawFiles = [];   // Stores actual File objects for direct mobile sharing
+        let lastSubmittedBookingText = '';
+        let currentCoords = null;    // Stores { lat, lng } if GPS used
+        let currentMapUrl = '';
 
-        // Load saved bookings from browser localStorage (starts clean with 0 fake bookings)
-        let bookings = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        let nextTicketNumber = bookings.length > 0
-            ? Math.max(...bookings.map(b => parseInt(b.id.replace('REP-', ''), 10) || 100)) + 1
-            : 101;
+        // Load saved bookings from localStorage (clean start, no fake sample records)
+        let bookings = loadBookingsFromStorage();
+
+        function loadBookingsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (err) {
+                return [];
+            }
+        }
 
         function saveBookingsToStorage() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
             } catch (err) {
-                console.warn('Storage quota exceeded for large images:', err);
+                console.warn('Storage limit reached');
             }
         }
 
+        function getNextTicketId() {
+            const nextNum = 101 + bookings.length;
+            return `REP-${nextNum}`;
+        }
+
         // ==========================================
-        // 2. VIEW SWITCHING & PIN AUTH LOGIC
+        // 2. TECHNICIAN PIN LOCK & VIEW SWITCHING
         // ==========================================
         function requestAdminAccess() {
             if (isAdminUnlocked) {
                 switchView('admin');
                 return;
             }
-            document.getElementById('pin-error').classList.add('hidden');
+            document.getElementById('pin-error-msg').classList.add('hidden');
             document.getElementById('admin-pin-input').value = '';
             document.getElementById('pin-modal').classList.remove('hidden');
             setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
-            lucide.createIcons();
         }
 
         function closePinModal() {
@@ -472,11 +495,9 @@
                 const lockIcon = document.getElementById('admin-lock-icon');
                 if (lockIcon) lockIcon.setAttribute('data-lucide', 'unlock');
                 switchView('admin');
-                showToast('Technician Dashboard unlocked!');
+                showToast('Technician Dashboard Unlocked!');
             } else {
-                document.getElementById('pin-error').classList.remove('hidden');
-                document.getElementById('admin-pin-input').value = '';
-                document.getElementById('admin-pin-input').focus();
+                document.getElementById('pin-error-msg').classList.remove('hidden');
             }
         }
 
@@ -485,7 +506,7 @@
             const lockIcon = document.getElementById('admin-lock-icon');
             if (lockIcon) lockIcon.setAttribute('data-lucide', 'lock');
             switchView('customer');
-            showToast('Dashboard locked');
+            showToast('Dashboard Locked');
         }
 
         function switchView(viewName) {
@@ -501,10 +522,6 @@
                 tabCustomer.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-white text-blue-600 shadow-sm tab-transition';
                 tabAdmin.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 tab-transition relative';
             } else {
-                if (!isAdminUnlocked) {
-                    requestAdminAccess();
-                    return;
-                }
                 customerSection.classList.add('hidden');
                 adminSection.classList.remove('hidden');
                 
@@ -517,7 +534,83 @@
         }
 
         // ==========================================
-        // 3. PHOTO UPLOAD & THUMBNAIL PREVIEW
+        // 3. GOOGLE MAPS & GPS LOCATION VERIFICATION
+        // ==========================================
+        function showMapPreview(queryParam, directGoogleLink, statusNote) {
+            const mapBox = document.getElementById('map-verify-box');
+            const iframe = document.getElementById('google-map-iframe');
+            const extLink = document.getElementById('external-map-link');
+            const statusText = document.getElementById('gps-status-text');
+
+            iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(queryParam)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+            extLink.href = directGoogleLink;
+            currentMapUrl = directGoogleLink;
+
+            mapBox.classList.remove('hidden');
+            statusText.textContent = statusNote;
+            statusText.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function detectGPSLocation() {
+            const statusText = document.getElementById('gps-status-text');
+            if (!navigator.geolocation) {
+                statusText.textContent = 'Aapke browser mein GPS support nahi hai. Address likh kar "Check Address on Map" dabayein.';
+                statusText.classList.remove('hidden');
+                return;
+            }
+
+            statusText.textContent = 'GPS location pakdi ja rahi hai, kripya Allow dabayein...';
+            statusText.classList.remove('hidden');
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude.toFixed(6);
+                    const lng = position.coords.longitude.toFixed(6);
+                    currentCoords = { lat, lng };
+
+                    const coordQuery = `${lat},${lng}`;
+                    const directLink = `https://www.google.com/maps?q=${coordQuery}`;
+
+                    const addrInput = document.getElementById('cust-address');
+                    if (!addrInput.value.trim()) {
+                        addrInput.value = `GPS Pin (${lat}, ${lng}) - `;
+                        addrInput.focus();
+                    }
+
+                    showMapPreview(
+                        coordQuery,
+                        directLink,
+                        `Exact GPS Location mil gayi (${lat}, ${lng}). Neeche map par apna ghar verify karein.`
+                    );
+                    showToast('Exact GPS Location captured!');
+                },
+                () => {
+                    statusText.textContent = 'GPS permission nahi mili. Apna address likh kar "Check Address on Map" par tap karein.';
+                    statusText.classList.remove('hidden');
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        function previewAddressOnMap() {
+            const address = document.getElementById('cust-address').value.trim();
+            if (!address) {
+                showToast('Pehle upar apna Home Address / Area likhein!');
+                document.getElementById('cust-address').focus();
+                return;
+            }
+            currentCoords = null;
+            const directLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+            showMapPreview(
+                address,
+                directLink,
+                'Map par apna address check karein aur neeche checkbox tick karke confirm karein.'
+            );
+        }
+
+        // ==========================================
+        // 4. PHOTO UPLOAD & DIRECT WHATSAPP SHARE
         // ==========================================
         function handlePhotoPreview(event) {
             const files = Array.from(event.target.files);
@@ -528,6 +621,7 @@
 
             files.forEach(file => {
                 if (!file.type.startsWith('image/')) return;
+                uploadedRawFiles.push(file);
 
                 const reader = new FileReader();
                 reader.onload = function(e) {
@@ -566,11 +660,36 @@
 
         function removeTempPhoto(index) {
             uploadedTempPhotos.splice(index, 1);
+            uploadedRawFiles.splice(index, 1);
             renderThumbnails();
         }
 
+        async function shareUploadedPhotosDirectly() {
+            if (!uploadedRawFiles.length) {
+                showToast('Koi photo upload nahi ki gayi hai.');
+                return;
+            }
+
+            if (navigator.canShare && navigator.canShare({ files: uploadedRawFiles })) {
+                try {
+                    await navigator.share({
+                        files: uploadedRawFiles,
+                        title: 'Mobile Damage Photo - QuickFix Mobile Repair',
+                        text: lastSubmittedBookingText
+                    });
+                    showToast('Photo share menu khul gaya! WhatsApp chunein.');
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        showToast('WhatsApp khol kar gallery se photo attach karein.');
+                    }
+                }
+            } else {
+                showToast('Aapke browser mein direct file share support nahi hai — WhatsApp par gallery se photo bhejein.');
+            }
+        }
+
         // ==========================================
-        // 4. CUSTOMER BOOKING SUBMISSION
+        // 5. CUSTOMER BOOKING SUBMISSION
         // ==========================================
         function handleFormSubmit(event) {
             event.preventDefault();
@@ -581,70 +700,89 @@
             const model = document.getElementById('phone-model').value.trim();
             const category = document.getElementById('problem-category').value;
             const desc = document.getElementById('problem-desc').value.trim();
+            const isMapConfirmed = document.getElementById('location-confirmed-check').checked;
 
-            const bookingId = `REP-${nextTicketNumber++}`;
+            const finalMapUrl = currentMapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+            const bookingId = getNextTicketId();
             
-            // Fallback placeholder if customer submitted without uploading a photo
             const finalPhotos = uploadedTempPhotos.length > 0 
                 ? [...uploadedTempPhotos] 
                 : [`https://placehold.co/600x400/e2e8f0/475569?text=No+Photo+Uploaded+(${encodeURIComponent(category)})`];
+
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
             const newBooking = {
                 id: bookingId,
                 customerName: name,
                 phone: phone,
                 address: address,
+                mapUrl: finalMapUrl,
+                mapVerified: isMapConfirmed,
                 deviceModel: model,
                 category: category,
                 description: desc,
                 photos: finalPhotos,
                 status: 'New Request',
                 cost: '',
-                createdAt: 'Just now'
+                createdAt: `Today, ${timeString}`
             };
-            // Add to top of bookings list & persist locally
+
             bookings.unshift(newBooking);
             saveBookingsToStorage();
             updateBadgeCount();
 
-            // Show Confirmation Card
             document.getElementById('conf-name').textContent = name;
             document.getElementById('conf-id').textContent = bookingId;
             document.getElementById('conf-device').textContent = `${model} • ${category}`;
 
-            // Build pre-filled WhatsApp message link for Business Number (+91 9552164274)
             const waText = [
-                `*New Doorstep Mobile Repair Booking*`,
+                `*New Mobile Repair Booking*`,
                 `*Booking ID:* ${bookingId}`,
                 `*Name:* ${name}`,
                 `*Phone:* ${phone}`,
                 `*Address:* ${address}`,
+                `*Google Map Location:* ${finalMapUrl}`,
                 `*Device:* ${model}`,
                 `*Problem:* ${category} - ${desc}`,
                 ``,
                 `_(Main apne phone ki damage photo yahan attach kar raha hoon)_`
             ].join('\n');
 
+            lastSubmittedBookingText = waText;
             const whatsappUrl = `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(waText)}`;
             document.getElementById('conf-whatsapp-btn').href = whatsappUrl;
+
+            // Show direct photo share button if user uploaded photos
+            const sharePhotoBtn = document.getElementById('share-photo-wa-btn');
+            if (uploadedRawFiles.length > 0) {
+                sharePhotoBtn.classList.remove('hidden');
+            } else {
+                sharePhotoBtn.classList.add('hidden');
+            }
 
             document.getElementById('booking-form-card').classList.add('hidden');
             document.getElementById('confirmation-card').classList.remove('hidden');
             
-            showToast(`Booking ${bookingId} created! Click WhatsApp button to send.`);
+            showToast(`Booking ${bookingId} saved! Click WhatsApp button to send.`);
             lucide.createIcons();
         }
 
         function resetBookingForm() {
             document.getElementById('repair-form').reset();
             uploadedTempPhotos = [];
+            uploadedRawFiles = [];
+            currentCoords = null;
+            currentMapUrl = '';
+            document.getElementById('map-verify-box').classList.add('hidden');
+            document.getElementById('gps-status-text').classList.add('hidden');
             renderThumbnails();
             document.getElementById('confirmation-card').classList.add('hidden');
             document.getElementById('booking-form-card').classList.remove('hidden');
         }
 
         // ==========================================
-        // 5. TECHNICIAN DASHBOARD RENDERING & ACTIONS
+        // 6. TECHNICIAN DASHBOARD RENDERING & ACTIONS
         // ==========================================
         function getStatusBadgeStyle(status) {
             switch(status) {
@@ -668,7 +806,6 @@
             const listContainer = document.getElementById('bookings-list');
             const emptyState = document.getElementById('empty-state');
 
-            // Update Summary Stats
             const total = bookings.length;
             const completedList = bookings.filter(b => b.status === 'Completed');
             const pendingList = bookings.filter(b => ['New Request', 'Slot Confirmed', 'On the Way'].includes(b.status));
@@ -680,7 +817,6 @@
             document.getElementById('stat-revenue').textContent = `₹${totalRevenue.toLocaleString('en-IN')}`;
             updateBadgeCount();
 
-            // Filter bookings
             const filteredBookings = filterVal === 'ALL' 
                 ? bookings 
                 : bookings.filter(b => b.status === filterVal);
@@ -689,6 +825,7 @@
 
             if (filteredBookings.length === 0) {
                 emptyState.classList.remove('hidden');
+                lucide.createIcons();
                 return;
             }
             emptyState.classList.add('hidden');
@@ -696,6 +833,7 @@
             filteredBookings.forEach(job => {
                 const badgeClass = getStatusBadgeStyle(job.status);
                 const photoCount = job.photos.length;
+                const mapLink = job.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(job.address)}`;
 
                 const card = document.createElement('div');
                 card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4';
@@ -737,8 +875,8 @@
                             </p>
                         </div>
 
-                        <!-- Customer & Doorstep Address Info -->
-                        <div class="mt-3.5 space-y-1.5 text-xs text-slate-600">
+                        <!-- Customer & Google Maps Navigation Info -->
+                        <div class="mt-3.5 space-y-2 text-xs text-slate-600">
                             <div class="flex flex-wrap items-center gap-2">
                                 <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
                                 <span class="font-semibold text-slate-800">${job.customerName}</span>
@@ -749,12 +887,22 @@
                                 <button type="button" onclick="messageCustomerOnWhatsApp('${job.id}')"
                                     class="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold transition">
                                     <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                    <span>WhatsApp Customer</span>
+                                    <span>WhatsApp</span>
                                 </button>
                             </div>
-                            <div class="flex items-start gap-2">
-                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5"></i>
-                                <span>${job.address}</span>
+                            <div class="flex items-start justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                <div class="flex items-start gap-2">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <span>${job.address}</span>
+                                        ${job.mapVerified ? '<span class="ml-1.5 inline-block text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">Map Verified</span>' : ''}
+                                    </div>
+                                </div>
+                                <a href="${mapLink}" target="_blank" rel="noopener noreferrer"
+                                   class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">
+                                    <i data-lucide="navigation" class="w-3 h-3"></i>
+                                    <span>Open Map</span>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -767,7 +915,7 @@
                                 class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
                                 <option value="New Request" ${job.status === 'New Request' ? 'selected' : ''}>New Request</option>
                                 <option value="Slot Confirmed" ${job.status === 'Slot Confirmed' ? 'selected' : ''}>Slot Confirmed</option>
-                                <option value="On the Way" ${job.status === 'On the Way' ? 'selected' : ''}>On the Way (Ghar ja rahe hain)</option>
+                                <option value="On the Way" ${job.status === 'On the Way' ? 'selected' : ''}>On the Way</option>
                                 <option value="Completed" ${job.status === 'Completed' ? 'selected' : ''}>Completed (Repair Done)</option>
                                 <option value="Cancelled" ${job.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
                             </select>
@@ -815,14 +963,13 @@
             const job = bookings.find(b => b.id === bookingId);
             if (!job) return;
 
-            // Normalize 10-digit Indian phone number with +91 country code
             const cleanDigits = job.phone.replace(/\D/g, '');
             const customerWaNumber = cleanDigits.length === 10 ? `91${cleanDigits}` : cleanDigits;
 
             const costLine = job.cost ? `*Estimated / Final Charge:* ₹${job.cost}\n` : '';
             const statusMessage = [
                 `Hello *${job.customerName}*,`,
-                `QuickFix Doorstep Mobile Repair (+91 9552164274) se aapki booking ka update:`,
+                `QuickFix Mobile Repair (+91 9552164274) se aapki booking ka update:`,
                 ``,
                 `*Booking ID:* ${job.id}`,
                 `*Device:* ${job.deviceModel} (${job.category})`,
@@ -840,7 +987,7 @@
         }
 
         // ==========================================
-        // 6. PHOTO MODAL & TOAST HELPERS
+        // 7. PHOTO MODAL & TOAST HELPERS
         // ==========================================
         function openPhotoModal(bookingId) {
             const job = bookings.find(b => b.id === bookingId);
@@ -882,7 +1029,6 @@
             }, 2800);
         }
 
-        // Initialize icons and stats on page load
         window.onload = function() {
             lucide.createIcons();
             updateBadgeCount();
@@ -890,4 +1036,3 @@
     </script>
 </body>
 </html>
-```
