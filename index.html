@@ -41,7 +41,6 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --danger: #dc2626;
-      --warning: #d97706;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -477,15 +476,317 @@
           let msg = "Location fetch nahi ho payi. Phone ki Location ON karein ya neeche address likhein.";
           if (err && err.code === 1) {
             msg = "Location permission denied hai. Chrome settings mein Location Allow karein ya address likhein.";
-          } else if (err && err.code === 2) 
-          {          statusEl.textContent = msg;
+          } else if (err && err.code === 2) {
+            msg = "GPS signal nahi mila. Phone ka Location / GPS on karke dobara try karein.";
+          } else if (err && err.code === 3) {
+            msg = "GPS timeout ho gaya. Dobara click karein ya neeche address likhein.";
+          }
+          statusEl.textContent = msg;
           statusEl.className = "loc-status err";
         },
         { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
       );
     }
 
-    // ... beech mein renderBookings aur button events ...
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderBookings() {
+      const listEl = document.getElementById("bookingsList");
+      const bookings = getMergedBookings();
+
+      if (!bookings.length) {
+        listEl.innerHTML = `<p style="color:var(--muted); margin-top:10px;">Abhi tak koi booking nahi aayi hai.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = bookings.map((b) => {
+        const status = b.status || "Pending";
+        const badgeClass =
+          status === "Completed" ? "badge-done" :
+          status === "In Progress" ? "badge-progress" : "badge-pending";
+
+        const mapHtml = b.location && b.location.mapsUrl
+          ? `<a href="${escapeHtml(b.location.mapsUrl)}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600;">Open Google Maps</a>`
+          : `<span>Not shared</span>`;
+
+        const photoHtml = b.photo
+          ? `<img src="${b.photo}" class="booking-photo" alt="Customer uploaded phone photo" />`
+          : "";
+
+        const waMsg = encodeURIComponent(
+          `Namaste ${b.name}, QuickFix Gondia se aapki booking (${b.code} - ${b.model}) ka status: ${status}.`
+        );
+
+        const safeKey = escapeHtml(b.code || b.docId || "");
+
+        return `
+          <div class="booking-item">
+            <div class="booking-top">
+              <div>
+                <strong>${escapeHtml(b.code || "REP")}</strong> • <strong>${escapeHtml(b.name || "")}</strong>
+                <div style="font-size:0.82rem; color:var(--muted);">${escapeHtml(b.createdAt || "")}</div>
+              </div>
+              <span class="badge ${badgeClass}">${escapeHtml(status)}</span>
+            </div>
+
+            <div class="booking-meta">
+              <div><strong>Phone:</strong> <a href="tel:${escapeHtml(b.phone || "")}">${escapeHtml(b.phone || "")}</a></div>
+              <div><strong>Device:</strong> ${escapeHtml(b.model || "")}</div>
+              <div><strong>Issue:</strong> ${escapeHtml(b.issue || "")}</div>
+              ${b.details ? `<div><strong>Details:</strong> ${escapeHtml(b.details)}</div>` : ""}
+              <div><strong>Address:</strong> ${escapeHtml(b.address || "")}</div>
+              <div><strong>Location:</strong> ${mapHtml}</div>
+            </div>
+
+            ${photoHtml}
+
+            <div class="booking-controls">
+              <select class="btn-sm" style="width:auto;" data-booking-code="${safeKey}" data-doc-id="${escapeHtml(b.docId || "")}">
+                <option value="Pending" ${status === "Pending" ? "selected" : ""}>Pending</option>
+                <option value="In Progress" ${status === "In Progress" ? "selected" : ""}>In Progress</option>
+                <option value="Completed" ${status === "Completed" ? "selected" : ""}>Completed</option>
+              </select>
+              <a class="btn btn-whatsapp btn-sm" href="https://wa.me/91${escapeHtml(b.phone || "")}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp Customer</a>
+              <button class="btn btn-danger btn-sm" type="button" data-delete-code="${safeKey}" data-doc-id="${escapeHtml(b.docId || "")}">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("select[data-booking-code]").forEach((sel) => {
+        sel.addEventListener("change", async (e) => {
+          const code = e.target.getAttribute("data-booking-code");
+          const docId = e.target.getAttribute("data-doc-id");
+          const newStatus = e.target.value;
+
+          const updatedLocal = readLocalBookings().map((item) =>
+            (item.code === code || (docId && item.docId === docId)) ? { ...item, status: newStatus } : item
+          );
+          writeLocalBookings(updatedLocal);
+
+          if (docId && window.quickfixCloudUpdateStatus) {
+            await window.quickfixCloudUpdateStatus(docId, newStatus);
+          }
+          renderBookings();
+        });
+      });
+
+      listEl.querySelectorAll("button[data-delete-code]").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          if (!confirm("Kya aap is booking ko delete karna chahte hain?")) return;
+          const code = e.target.getAttribute("data-delete-code");
+          const docId = e.target.getAttribute("data-doc-id");
+
+          const filteredLocal = readLocalBookings().filter(
+            (item) => item.code !== code && (!docId || item.docId !== docId)
+          );
+          writeLocalBookings(filteredLocal);
+          cloudBookings = cloudBookings.filter(
+            (item) => item.code !== code && (!docId || item.docId !== docId)
+          );
+
+          if (docId && window.quickfixCloudDeleteBooking) {
+            await window.quickfixCloudDeleteBooking(docId);
+          }
+          renderBookings();
+        });
+      });
+    }
+
+    document.getElementById("openCameraBtn").addEventListener("click", () => {
+      document.getElementById("cameraInput").click();
+    });
+
+    document.getElementById("openGalleryBtn").addEventListener("click", () => {
+      document.getElementById("galleryInput").click();
+    });
+
+    document.getElementById("cameraInput").addEventListener("change", (e) => {
+      if (e.target.files[0]) handlePhotoFile(e.target.files[0]);
+    });
+
+    document.getElementById("galleryInput").addEventListener("change", (e) => {
+      if (e.target.files[0]) handlePhotoFile(e.target.files[0]);
+    });
+
+    document.getElementById("removePhotoBtn").addEventListener("click", clearPhoto);
+    document.getElementById("verifyGpsBtn").addEventListener("click", fetchLocation);
+
+    document.getElementById("repairForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const submitBtn = document.getElementById("submitBookingBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Saving Booking...";
+
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      const model = document.getElementById("deviceModel").value.trim();
+      const issue = document.getElementById("issueType").value;
+      const details = document.getElementById("issueDetails").value.trim();
+      const address = document.getElementById("addressText").value.trim();
+
+      const randomNum = Math.floor(100 + Math.random() * 900);
+      const code = `REP-${randomNum}`;
+      const nowMs = Date.now();
+      const photoToStore = currentPhotoBase64 && currentPhotoBase64.length < 750000 ? currentPhotoBase64 : "";
+
+      const bookingData = {
+        code,
+        name,
+        phone,
+        model,
+        issue,
+        details,
+        address,
+        location: currentLocation,
+        photo: photoToStore,
+        status: "Pending",
+        createdAt: new Date(nowMs).toLocaleString("en-IN"),
+        createdAtMs: nowMs
+      };
+
+      const localList = readLocalBookings();
+      localList.unshift(bookingData);
+      writeLocalBookings(localList);
+
+      if (window.quickfixCloudSaveBooking) {
+        try {
+          await window.quickfixCloudSaveBooking(bookingData);
+        } catch (err) {
+          console.error("Cloud save failed:", err);
+        }
+      }
+
+      const waLines = [
+        "*New Mobile Repair Booking - QuickFix Gondia*",
+        `*Booking ID:* ${code}`,
+        `*Customer:* ${name}`,
+        `*Phone:* ${phone}`,
+        `*Device:* ${model}`,
+        `*Issue:* ${issue}`,
+        details ? `*Details:* ${details}` : "",
+        `*Address:* ${address}`,
+        currentLocation ? `*Google Map:* ${currentLocation.mapsUrl}` : "*Google Map:* Not shared"
+      ].filter(Boolean);
+
+      const waUrl = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(waLines.join("\n"))}`;
+
+      document.getElementById("bookingFormCard").style.display = "none";
+      document.getElementById("successBox").style.display = "block";
+      document.getElementById("generatedCode").textContent = code;
+      document.getElementById("successMsg").textContent = `Thank you, ${name}! Aapki repair request (${model} - ${issue}) save ho gayi hai.`;
+      document.getElementById("waBookingLink").href = waUrl;
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Confirm Repair Booking";
+      if (isAdminUnlocked) renderBookings();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("bookAnotherBtn").addEventListener("click", () => {
+      document.getElementById("repairForm").reset();
+      currentLocation = null;
+      clearPhoto();
+      document.getElementById("locStatus").textContent = "Location verify karein taaki technician aasani se pahunch sake.";
+      document.getElementById("locStatus").className = "loc-status";
+      document.getElementById("mapPreviewLink").style.display = "none";
+      document.getElementById("successBox").style.display = "none";
+      document.getElementById("bookingFormCard").style.display = "block";
+    });
+
+    document.getElementById("openAdminBtn").addEventListener("click", () => {
+      if (!isAdminQuery) return;
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinError").style.display = "none";
+      document.getElementById("pinModal").style.display = "flex";
+      setTimeout(() => document.getElementById("pinInput").focus(), 60);
+    });
+
+    document.getElementById("cancelPinBtn").addEventListener("click", () => {
+      document.getElementById("pinModal").style.display = "none";
+    });
+
+    function submitPinCheck() {
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered === ADMIN_PIN) {
+        isAdminUnlocked = true;
+        document.getElementById("pinModal").style.display = "none";
+        document.getElementById("customerView").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        setSyncPill(cloudAvailable ? "Cloud + Local Sync Active" : "Local Device Bookings Active", true);
+        renderBookings();
+      } else {
+        document.getElementById("pinError").style.display = "block";
+      }
+    }
+
+    document.getElementById("unlockPinBtn").addEventListener("click", submitPinCheck);
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitPinCheck();
+    });
+
+    document.getElementById("exitAdminBtn").addEventListener("click", () => {
+      isAdminUnlocked = false;
+      document.getElementById("adminPanel").style.display = "none";
+      document.getElementById("customerView").style.display = "block";
+    });
+
+    window.setQuickfixCloudBookings = function (items, ok = true) {
+      cloudAvailable = ok;
+      cloudBookings = items || [];
+      if (isAdminUnlocked) {
+        setSyncPill(ok ? "Live Firebase Cloud Sync Active" : "Local Bookings Active", true);
+        renderBookings();
+      }
+    };
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDte9_94ts031e7xNIUC5AtsopG-Bi12P0",
+      authDomain: "quickfix-gondia-6b449.firebaseapp.com",
+      projectId: "quickfix-gondia-6b449",
+      storageBucket: "quickfix-gondia-6b449.firebasestorage.app",
+      messagingSenderId: "223609251018",
+      appId: "1:223609251018:web:4a2511abf54651e907c033",
+      measurementId: "G-5EVZPZT80G"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const bookingsRef = collection(db, "bookings");
+
+      window.quickfixCloudSaveBooking = async function (bookingData) {
+        await addDoc(bookingsRef, bookingData);
+      };
+
+      window.quickfixCloudUpdateStatus = async function (docId, status) {
+        await updateDoc(doc(db, "bookings", docId), { status });
+      };
+
+      window.quickfixCloudDeleteBooking = async function (docId) {
+        await deleteDoc(doc(db, "bookings", docId));
+      };
 
       const q = query(bookingsRef, orderBy("createdAtMs", "desc"));
       onSnapshot(
@@ -506,6 +807,3 @@
   </script>
 </body>
 </html>
-
-            
-        
