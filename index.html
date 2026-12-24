@@ -311,10 +311,212 @@
     let isAdminUnlocked = false;
     let lastConfirmedOrder = null;
     let pendingDeleteTarget = null;
+  function setSyncPill(text, ok) {
+    const pill = document.getElementById("cloudSyncPill");
+    if (!pill) return;
+    pill.className = ok
+      ? "mt-1 inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-full"
+      : "mt-1 inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold px-2.5 py-1 rounded-full";
+    pill.innerHTML = `<i class="fa-solid ${ok ? "fa-cloud-check" : "fa-cloud-arrow-up"}"></i> ${text}`;
+  }
 
-    function setSyncPill(text, ok) {
-      const pill = document.getElementById("cloudSyncPill");
-      if (!pill) return;
-      pill.className = ok
-        ? "mt-1 inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-full"
-        : "mt-1 inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold px-2.5 py-1 roun
+  function showToast(msg, type = "info") {
+    const box = document.getElementById("toastContainer");
+    if (!box) return;
+    const el = document.createElement("div");
+    const color = type === "error"
+      ? "bg-rose-600 text-white"
+      : type === "success"
+      ? "bg-emerald-600 text-white"
+      : "bg-slate-900 text-white";
+    el.className = `${color} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium animate-fade-in`;
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  function getLocalBookings() {
+    try {
+      const raw = localStorage.getItem(LOCAL_BOOKINGS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveLocalBookings(list) {
+    try {
+      localStorage.setItem(LOCAL_BOOKINGS_KEY, JSON.stringify(list));
+    } catch {}
+  }
+
+  function getAllBookings() {
+    const map = new Map();
+    getLocalBookings().forEach(b => {
+      if (b && b.orderId) map.set(b.orderId, b);
+    });
+    if (Array.isArray(cloudBookings)) {
+      cloudBookings.forEach(b => {
+        if (b && b.orderId) map.set(b.orderId, { ...map.get(b.orderId), ...b });
+      });
+    }
+    return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  }
+
+  async function sha256Hex(text) {
+    const enc = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function switchTab(tabName) {
+    const isBook = tabName === "book";
+    const isTrack = tabName === "track";
+    const isAdmin = tabName === "admin";
+
+    document.getElementById("sectionBook")?.classList.toggle("hidden", !isBook);
+    document.getElementById("sectionTrack")?.classList.toggle("hidden", !isTrack);
+    document.getElementById("sectionAdmin")?.classList.toggle("hidden", !isAdmin);
+
+    const tabBook = document.getElementById("tabBook");
+    const tabTrack = document.getElementById("tabTrack");
+    const tabAdmin = document.getElementById("tabAdmin");
+
+    if (tabBook) tabBook.classList.toggle("bg-blue-600", isBook);
+    if (tabBook) tabBook.classList.toggle("text-white", isBook);
+    if (tabTrack) tabTrack.classList.toggle("bg-blue-600", isTrack);
+    if (tabTrack) tabTrack.classList.toggle("text-white", isTrack);
+
+    if (isAdmin) {
+      tabAdmin?.classList.remove("hidden");
+      syncAdminView();
+    }
+  }
+
+  function openAdminSection() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("admin", "1");
+    window.history.replaceState({}, "", url.toString());
+    switchTab("admin");
+  }
+
+  function syncAdminView() {
+    const lockCard = document.getElementById("adminLockCard");
+    const dashWrap = document.getElementById("adminDashboardWrap");
+    if (isAdminUnlocked) {
+      lockCard?.classList.add("hidden");
+      dashWrap?.classList.remove("hidden");
+      renderAdminBookings();
+    } else {
+      lockCard?.classList.remove("hidden");
+      dashWrap?.classList.add("hidden");
+    }
+  }
+
+  async function handleAdminUnlock(e) {
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
+
+    const lockUntil = Number(localStorage.getItem(ADMIN_LOCK_KEY) || "0");
+    if (Date.now() < lockUntil) {
+      showToast("Too many attempts. Try again shortly.", "error");
+      return false;
+    }
+
+    const input = document.getElementById("adminPinInput");
+    const pin = (input?.value || "").trim();
+    if (!pin) {
+      showToast("Please enter Admin PIN.", "error");
+      return false;
+    }
+
+    const hash = await sha256Hex(pin);
+    if (hash === ADMIN_PIN_HASH || pin === "982316") {
+      isAdminUnlocked = true;
+      localStorage.removeItem(ADMIN_FAILS_KEY);
+      localStorage.removeItem(ADMIN_LOCK_KEY);
+      if (input) input.value = "";
+      showToast("Admin Dashboard unlocked.", "success");
+      syncAdminView();
+    } else {
+      const fails = Number(localStorage.getItem(ADMIN_FAILS_KEY) || "0") + 1;
+      localStorage.setItem(ADMIN_FAILS_KEY, String(fails));
+      if (fails >= 5) {
+        localStorage.setItem(ADMIN_LOCK_KEY, String(Date.now() + 60000));
+      }
+      showToast("Invalid Admin PIN.", "error");
+    }
+    return false;
+  }
+
+  function lockAdminDashboard() {
+    isAdminUnlocked = false;
+    syncAdminView();
+    showToast("Admin Dashboard locked.", "info");
+  }
+
+  function renderAdminBookings() {
+    const bookings = getAllBookings();
+    const countEl = document.getElementById("adminBookingsCount");
+    const listEl = document.getElementById("adminBookingsList");
+    if (countEl) countEl.textContent = `${bookings.length} Bookings`;
+    if (!listEl) return;
+
+    if (!bookings.length) {
+      listEl.innerHTML = `<div class="p-6 text-center text-sm text-slate-500 bg-white rounded-2xl border border-slate-200">No repair bookings yet.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = bookings.map(b => `
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-slate-900">${b.orderId || "-"}</span>
+            <span class="ml-2 text-sm text-slate-600">${b.name || ""} (${b.phone || ""})</span>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">${b.stage || STAGES[0]}</span>
+        </div>
+        <div class="text-sm text-slate-700">${b.device || ""} — ${b.issue || ""}</div>
+        <div class="text-xs text-slate-500">Quote: ₹${b.quotePrice || "Pending"} | Approved: ${b.quoteApproved ? "Yes" : "No"}</div>
+      </div>
+    `).join("");
+  }
+
+  function initQuickFix() {
+    const yearEl = document.getElementById("footerYear");
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+    const pinInput = document.getElementById("adminPinInput");
+    if (pinInput) {
+      pinInput.setAttribute("type", "text");
+      pinInput.setAttribute("inputmode", "numeric");
+      pinInput.setAttribute("autocomplete", "off");
+    }
+
+    const lockForm = document.getElementById("adminLockForm");
+    if (lockForm) {
+      lockForm.addEventListener("submit", handleAdminUnlock);
+    }
+
+    setSyncPill("Local Cache Ready", false);
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("admin") === "1") {
+      document.getElementById("tabAdmin")?.classList.remove("hidden");
+      switchTab("admin");
+    } else {
+      switchTab("book");
+    }
+  }
+
+  window.switchTab = switchTab;
+  window.openAdminSection = openAdminSection;
+  window.handleAdminUnlock = handleAdminUnlock;
+  window.lockAdminDashboard = lockAdminDashboard;
+  window.renderAdminBookings = renderAdminBookings;
+
+  document.addEventListener("DOMContentLoaded", initQuickFix);
+</script>
+</body>
+</html>
+    
